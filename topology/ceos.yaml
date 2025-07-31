@@ -1,0 +1,42 @@
+# topology documentation: http://containerlab.dev/lab-examples/srl-ceos/
+name: ztpceos01
+
+mgmt:
+  ipv4-subnet: 172.100.100.0/24
+
+topology:
+  kinds:
+    arista_ceos:
+      image: docker-registry.default.svc.cluster.local:5000/ceos64
+      suppress-startup-config: true
+      env:
+        CLAB_MGMT_VRF: MGMT
+
+  nodes:
+    ztp-server:
+      kind: linux
+      image: ubuntu:22.04
+      mgmt-ipv4: 172.100.100.2
+      binds:
+        - ztp-server:/home/server
+      cmd: /home/server/dhcp.sh
+
+    ceos-spine-1:
+      kind: arista_ceos
+      binds:
+        - mappings/spine_1_mac:/mnt/flash/system_mac_address:ro
+
+    ceos-leaf-1:
+      kind: arista_ceos
+      binds:
+        - mappings/leaf_1_mac:/mnt/flash/system_mac_address:ro
+
+    ceos-leaf-2:
+      kind: arista_ceos
+      binds:
+        - mappings/leaf_2_mac:/mnt/flash/system_mac_address:ro
+
+  links:
+    - endpoints: [ "ztp-server:eth1", "ceos-spine-1:eth1" ]
+    - endpoints: [ "ceos-spine-1:eth2", "ceos-leaf-1:eth1" ]
+    - endpoints: [ "ceos-spine-1:eth3", "ceos-leaf-2:eth1" ]

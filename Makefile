@@ -13,7 +13,7 @@ provision:
 .PHONY: install
 install:
 	helmfile init
-	helmfile apply
+	helmfile sync
 
 apply:
 	./bin/clabverter.sh --stdout --naming non-prefixed --topologyFile $(TOPO_FILE) | kubectl apply -f -
