@@ -1,0 +1,40 @@
+repositories:
+  - name: netbox
+    url: https://charts.netbox.oss.netboxlabs.com
+  - name: docker-registry
+    url: https://helm.twun.io
+  - name: jetstack
+    url: https://charts.jetstack.io
+
+releases:
+  - name: netbox
+    chart: oci://ghcr.io/netbox-community/netbox-chart/netbox
+    namespace: netbox
+    version: 6.0.59
+    values:
+      - values/netbox.yaml
+  - name: cert-manager
+    chart: jetstack/cert-manager
+    namespace: cert-manager
+    version: v1.18.2
+    values:
+      - values/cert-manager.yaml
+  - name: clab-local
+    chart: helm/clab-local
+    namespace: default
+    needs:
+      - cert-manager/cert-manager
+  - name: docker-registry
+    chart: twuni/docker-registry
+    namespace: default
+    version: v3.0.0
+    values:
+      - values/docker-registry.yaml
+    needs:
+      - clab-local
+  - name: clabernetes
+    chart: oci://ghcr.io/srl-labs/clabernetes/clabernetes
+    namespace: c9s
+    version: 0.3.1
+    values:
+      - values/c9s.yaml
