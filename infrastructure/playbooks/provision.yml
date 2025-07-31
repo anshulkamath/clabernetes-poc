@@ -1,0 +1,26 @@
+- name: Wait until cluster is ready
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Wait for connection
+      ansible.builtin.wait_for_connection:
+        delay: 60
+        timeout: 300
+
+- name: Provision the clabernetes cluster
+  hosts: all
+  become: true
+  roles:
+    - fluidstack.hpc.hosts
+
+- name: Set up k3s server
+  hosts: k3s_server
+  become: true
+  roles:
+    - k3s.orchestration.k3s_server
+
+- name: Set up k3s agents
+  hosts: k3s_agent
+  become: true
+  roles:
+    - k3s.orchestration.k3s_agent
